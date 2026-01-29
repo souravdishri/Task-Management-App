@@ -9,11 +9,11 @@ import cors from "cors";
 //Perform CRUD operation in user's browser
 import cookieParser from "cookie-parser";
 // 🛠️ Custom Middleware
-// import notFoundHandler from "./middlewares/notFoundHandler.js";
-// import errorHandler from "./middlewares/errorHandler.js";
+import notFoundHandler from "./middlewares/notFoundHandler.js";
+import errorHandler from "./middlewares/errorHandler.js";
 
-
-
+import { ApiResponse } from "./utils/ApiResponse.js";
+import { ApiError } from "./utils/ApiError.js";
 const app = express();
 
 
@@ -62,15 +62,23 @@ app.use(cookieParser());
 
 
 
+app.get("/test-error", (req, res, next) => {
+    next(new ApiError(400, "Test error", [
+        { field: "test", message: "This is a test" }
+    ]));
+});
 
+app.get("/test-success", (req, res) => {
+    res.json(new ApiResponse(200, { test: "data" }, "Test success"));
+});
 
 // ❌ Catch-All 404 Handler
 // Handles any undefined routes and sends a structured 404 response
-// app.use(notFoundHandler);
+app.use(notFoundHandler);
 
 // 🧯 Global Error Handler
 // Error-handling middleware (should be last)
-// app.use(errorHandler);
+app.use(errorHandler);
 
 
 export { app };
