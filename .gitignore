@@ -1,5 +1,10 @@
 # Files
 notes.md
+backend/BEST_PRACTICES_GUIDE.md
+backend/CHANGES_SUMMARY.md
+backend/COMPLETE_GUIDE.md
+backend/QUICK_REFERENCE.md
+backend/README_PRODUCTION.md
 
 # Logs
 logs
@@ -154,3 +159,4 @@ dist-ssr
 .env.test.local
 .env.production.local
 .env.local
+
