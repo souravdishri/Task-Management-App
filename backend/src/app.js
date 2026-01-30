@@ -51,26 +51,27 @@ app.use(cookieParser());
 
 // 🛣️ Routes import
 // we can only give any name according to own, when it is export default
-// import healthcheckRouter from "./routes/healthcheck.routes.js"
+import healthcheckRouter from "./routes/healthcheck.routes.js";
+import userRouter from "./routes/user.routes.js";
 
 
 // routes declaration
-// app.use("/api/v1/healthcheck", healthcheckRouter)
-
+app.use("/api/v1/healthcheck", healthcheckRouter)
+app.use("/api/v1/users", userRouter)
 
 // http://localhost:8000/api/v1/users/register
 
 
 
-app.get("/test-error", (req, res, next) => {
-    next(new ApiError(400, "Test error", [
-        { field: "test", message: "This is a test" }
-    ]));
-});
+// app.get("/test-error", (req, res, next) => {
+//     next(new ApiError(400, "Test error", [
+//         { field: "test", message: "This is a test" }
+//     ]));
+// });
 
-app.get("/test-success", (req, res) => {
-    res.json(new ApiResponse(200, { test: "data" }, "Test success"));
-});
+// app.get("/test-success", (req, res) => {
+//     res.json(new ApiResponse(200, { test: "data" }, "Test success"));
+// });
 
 // ❌ Catch-All 404 Handler
 // Handles any undefined routes and sends a structured 404 response
