@@ -2,26 +2,59 @@
 
 import mongoose, { Schema } from "mongoose";
 
+const fileSchema = new Schema(
+    {
+        url: {
+            type: String,
+            trim: true,
+            match: /^https?:\/\/.+/
+        },
+        public_id: {
+            type: String,
+            trim: true
+        },
+        mimeType: {
+            type: String,
+            trim: true
+        },
+        size: {
+            // bytes 
+            type: Number
+        },
+        originalName: {
+            type: String,
+            trim: true,
+            maxlength: 255
+        },
+    },
+    { _id: false }
+);
+
 const taskAttachmentSchema = new Schema(
     {
+        // Relations
         task: {
             type: Schema.Types.ObjectId,
             ref: "Task",
-            required: true
+            required: true,
+            index: true
         },
 
         workspace: {
             type: Schema.Types.ObjectId,
             ref: "Workspace",
-            required: true
+            required: true,
+            index: true
         },
 
         uploadedBy: {
             type: Schema.Types.ObjectId,
             ref: "User",
-            required: true
+            required: true,
+            index: true
         },
 
+        // Type of attachment: file upload vs link
         type: {
             type: String,
             enum: ["file", "link"],
@@ -30,33 +63,40 @@ const taskAttachmentSchema = new Schema(
 
         // For file attachments (Cloudinary, S3, etc.)
         file: {
-            url: {
-                type: String
-            },
-            public_id: {
-                type: String
-            },
-            mimeType: {
-                type: String
-            },
-            size: {
-                type: Number // bytes
-            },
-            originalName: {
-                type: String
-            }
+            type: fileSchema,
         },
 
         // For link-based attachments (Google Docs, Figma, etc.)
         link: {
             type: String,
-            trim: true
+            trim: true,
+            default: null,
+            match: /^https?:\/\/.+/
         },
 
+        // Lifecycle
+        isArchived: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
+        archivedAt: {
+            type: Date
+        },
         isDeleted: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+            index: true
+        },
+        deletedAt: {
+            type: Date
+        },
+
+        // AUDIT
+        updatedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User"
+        },
     },
     {
         timestamps: true
@@ -67,17 +107,22 @@ const taskAttachmentSchema = new Schema(
 INDEXES (Performance)
 ======================= */
 
-// Fetch attachments for a task
-taskAttachmentSchema.index({ task: 1 });
+taskAttachmentSchema.index({ task: 1, isDeleted: 1 });
 
-// Workspace isolation
-taskAttachmentSchema.index({ workspace: 1 });
+taskAttachmentSchema.index({ workspace: 1, isDeleted: 1 });
 
-// Cleanup & audit
-taskAttachmentSchema.index({ uploadedBy: 1 });
+taskAttachmentSchema.index({ uploadedBy: 1, isDeleted: 1 });
 
-// Fast deletion / archival queries
-taskAttachmentSchema.index({ isDeleted: 1 });
+// Middleware
+
+taskAttachmentSchema.pre("save", function () {
+    if (this.isModified("isArchived") && this.isArchived) {
+        this.archivedAt = new Date();
+    } if (this.isModified("isDeleted") && this.isDeleted) {
+        this.deletedAt = new Date();
+    }
+    // next();
+});
 
 export const TaskAttachment = mongoose.model(
     "TaskAttachment",

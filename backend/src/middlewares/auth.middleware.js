@@ -1,7 +1,7 @@
-import { ApiError } from "../utils/ApiError";
+import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import jwt from "jsonwebtoken";
-import User from "../models/user.model.js";
+import { User } from "../models/user.model.js";
 
 /**
  * Authentication Middleware
@@ -17,9 +17,10 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
     try {
         let token;
 
-        // 1. Check for token in cookies
-        if (req.cookies && req.cookies.token) {
-            token = req.cookies.token;
+        // 1. Check for token in cookies (support both `accessToken` and legacy `token`)
+        if (req.cookies) {
+            if (req.cookies.accessToken) token = req.cookies.accessToken;
+            else if (req.cookies.token) token = req.cookies.token;
         }
         // 2. Check for token in Authorization header (Bearer token)
         else if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
@@ -59,6 +60,7 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
         }
 
         req.user = user;
+        // console.log("Authenticated user:", req.user);
         next();     // Proceed to next middleware/route handler
 
     } catch (error) {

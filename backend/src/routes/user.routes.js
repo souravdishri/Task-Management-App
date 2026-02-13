@@ -1,48 +1,23 @@
-// src/routes/user.routes.js
-
 import { Router } from "express";
-import {
-    registerUser,
-    loginUser,
-    getUserProfile,
-    updateUserProfile,
-    changeUserPassword,
-    refreshAccessToken,
-    logoutUser,
-    deleteUserAccount
-} from "../controllers/user.controller.js";
+import * as userController from "../controllers/user.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { upload } from "../middlewares/multer.middleware.js";
 
 const router = Router();
 
-// User Registration
-router.route("/register").post(registerUser);
+router.get("/me", verifyJWT, userController.getMyProfile);
+router.patch("/me", verifyJWT, userController.updateMyProfile);
+router.patch("/change-password", verifyJWT, userController.changePassword);
+router.patch("/preferences", verifyJWT, userController.updatePreferences);
+router.route("/avatar").patch(
+    verifyJWT,
+    upload.single("file"),
+    userController.uploadAvatar
+);
+// router.patch("/avatar", verifyJWT, upload.single("file"), userController.uploadAvatar);
+router.delete("/me", verifyJWT, userController.deleteMyAccount);
 
-// User Login
-router.route("/login").post(loginUser);
-
-// Refresh Access Token
-router.route("/refresh-token").post(refreshAccessToken);
-
-
-
-// Secured Routes Below
-// Get User Profile (Protected)
-router.route("/profile").get(verifyJWT, getUserProfile);
-
-// Update User Profile (Protected)
-router.route("/profile").patch(verifyJWT, updateUserProfile);
-
-// Change User Password (Protected)
-router.route("/change-password").patch(verifyJWT, changeUserPassword);
-
-// Refresh Access Token
-// router.route("/refresh-token").post(refreshAccessToken);
-
-// User Logout (Protected)
-router.route("/logout").post(verifyJWT, logoutUser);
-
-// Delete User Account (Protected)
-router.route("/delete-account").delete(verifyJWT, deleteUserAccount);
+router.get("/:userId", verifyJWT, userController.getUserById);
+router.get("/workspace/:workspaceId", verifyJWT, userController.getUsersByWorkspace);
 
 export default router;

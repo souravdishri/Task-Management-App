@@ -73,6 +73,9 @@ const taskSchema = new Schema(
         // =========================
         // VISIBILITY & ACCESS
         // =========================
+        // private → Task is visible only to the owner (creator).
+        // shared → Task is visible to specific assignees or collaborators.
+        // workspace → Task is visible to all members of the workspace.
         visibility: {
             type: String,
             enum: ["private", "shared", "workspace"],
@@ -84,8 +87,6 @@ const taskSchema = new Schema(
             type: Schema.Types.ObjectId,
             ref: "Workspace",
             required: true,
-            index: true,
-            default: null,
         },
 
         // =========================
@@ -122,6 +123,22 @@ const taskSchema = new Schema(
             type: Date,
         },
 
+        isDeleted: { 
+            type: Boolean, 
+            default: false, 
+            index: true 
+        },
+        // ========================= 
+        // AUDIT // 
+        // ========================= 
+        createdBy: { 
+            type: Schema.Types.ObjectId, 
+            ref: "User" 
+        }, 
+        updatedBy: { 
+            type: Schema.Types.ObjectId, 
+            ref: "User" 
+        },
         // =========================
         // FUTURE EXTENSIONS
         // =========================
@@ -129,10 +146,13 @@ const taskSchema = new Schema(
             type: Number,
             default: 0,
         },
-
         activityCount: {
             type: Number,
             default: 0,
+        },
+        attachmentsCount: { 
+            type: Number, 
+            default: 0 
         },
     },
     {
@@ -147,20 +167,23 @@ const taskSchema = new Schema(
 taskSchema.index({ owner: 1, isArchived: 1 });  // Fast lookup of active tasks per user
 taskSchema.index({ status: 1, priority: 1 });   // Filter by status & priority
 taskSchema.index({ owner: 1, status: 1, order: 1 });    // Compound index for Kanban views
-taskSchema.index({ dueDate: 1 });                       // Due date queries
-taskSchema.index({ workspace: 1 });             // Workspace scoped tasks
-taskSchema.index({ assignees: 1 });            // Tasks assigned to a user
+// Avoid duplicate single-field indexes: fields already declare `index: true` above.
+// Keep compound indexes for common queries.
+// taskSchema.index({ dueDate: 1 });                       // Due date queries (declared on field)
+// taskSchema.index({ workspace: 1 });             // Workspace scoped tasks (declared on field)
+// taskSchema.index({ assignees: 1 });            // Tasks assigned to a user (declared on field)
 taskSchema.index({ workspace: 1, status: 1 }); // Workspace + status filtering
 taskSchema.index({ workspace: 1, isArchived: 1 }); // Fast lookup of active tasks per workspace
+taskSchema.index({ workspace: 1, isDeleted: 1 }); // Fast lookup of active tasks per workspace
 
 // =========================
 // MIDDLEWARE
 // =========================
-taskSchema.pre("save", function (next) {
+taskSchema.pre("save", function () {
     if (this.isModified("status") && this.status === "done") {
         this.completedAt = new Date();
     }
-    next();
+    // next();
 });
 
 

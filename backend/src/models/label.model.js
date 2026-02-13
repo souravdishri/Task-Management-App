@@ -21,6 +21,7 @@ const labelSchema = new Schema(
         color: {
             type: String,
             default: "#3b82f6", // default Tailwind blue-500
+            match: /^#([0-9A-F]{3}){1,2}$/i, // 🔧 validate hex color
         },
 
         description: {
@@ -70,6 +71,24 @@ const labelSchema = new Schema(
         archivedAt: {
             type: Date,
         },
+
+        isDeleted: { 
+            type: Boolean, 
+            default: false, 
+            index: true 
+        },
+
+        // ========================= 
+        // AUDIT // 
+        // ======================== 
+        createdBy: { 
+            type: Schema.Types.ObjectId, 
+            ref: "User" 
+        }, 
+        updatedBy: { 
+            type: Schema.Types.ObjectId, 
+            ref: "User" 
+        },
     },
     {
         timestamps: true,
@@ -90,11 +109,11 @@ labelSchema.index(
 // =========================
 // MIDDLEWARE
 // =========================
-labelSchema.pre("save", function (next) {
+labelSchema.pre("save", function () {
     if (this.isModified("isArchived") && this.isArchived) {
         this.archivedAt = new Date();
     }
-    next();
+    // next();
 });
 
 // =========================

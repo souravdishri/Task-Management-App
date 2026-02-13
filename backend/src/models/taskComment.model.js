@@ -1,7 +1,24 @@
 // src/models/taskComment.model.js
 
 import mongoose, { Schema } from "mongoose";
-
+const reactionSchema = new Schema(
+    {
+        user: {
+            type: Schema.Types.ObjectId,
+            ref: "User", required: true
+        },
+        type: {
+            type: String,
+            trim: true,
+            maxlength: 20
+        },
+        createdAt: {
+            type: Date,
+            default: Date.now
+        },
+    },
+    { _id: false }
+);
 /**
  * Task Comment Schema
  * Represents comments added to tasks
@@ -46,6 +63,28 @@ const taskCommentSchema = new Schema(
             },
         ],
 
+        // Pinning support
+        pinned: {
+            type: Boolean,
+            default: false,
+            index: true,
+        },
+
+        pinnedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User",
+        },
+
+        pinnedAt: {
+            type: Date,
+        },
+
+        // Reactions: simple array of { user, emoji, createdAt }
+        reactions: {
+            type: [reactionSchema],
+            default: []
+        },
+
         // =========================
         // EDIT / DELETE CONTROL
         // =========================
@@ -67,6 +106,20 @@ const taskCommentSchema = new Schema(
         deletedAt: {
             type: Date,
         },
+        isArchived: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
+        archivedAt: {
+            type: Date
+        },
+
+        // ========================= // AUDIT // ========================= 
+        updatedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User"
+        }, // who last edited }
     },
     {
         timestamps: true,
@@ -84,7 +137,7 @@ taskCommentSchema.index({ task: 1, createdAt: -1 });
 // =========================
 // MIDDLEWARE
 // =========================
-taskCommentSchema.pre("save", function (next) {
+taskCommentSchema.pre("save", function () {
     if (this.isModified("isEdited") && this.isEdited) {
         this.editedAt = new Date();
     }
@@ -93,7 +146,10 @@ taskCommentSchema.pre("save", function (next) {
         this.deletedAt = new Date();
     }
 
-    next();
+    if (this.isModified("isArchived") && this.isArchived) {
+        this.archivedAt = new Date();
+    }
+    // next();
 });
 
 // =========================

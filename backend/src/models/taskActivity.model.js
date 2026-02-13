@@ -2,6 +2,19 @@
 
 import mongoose, { Schema } from "mongoose";
 
+const readerSchema = new Schema(
+    {
+        user: {
+            type: Schema.Types.ObjectId,
+            ref: "User", required: true
+        },
+        readAt: {
+            type: Date,
+            default: null
+        },
+    },
+    { _id: false });
+
 /**
  * Task Activity Schema
  * Tracks every important action performed on a task
@@ -91,9 +104,19 @@ const taskActivitySchema = new Schema(
          * e.g. commentId, labelId, assigneeId
          */
         meta: {
-            type: Schema.Types.Mixed,
+            comment: {
+                type: Schema.Types.ObjectId,
+                ref: "TaskComment"
+            },
+            label: {
+                type: Schema.Types.ObjectId,
+                ref: "Label"
+            },
+            assignee: {
+                type: Schema.Types.ObjectId,
+                ref: "User"
+            },
         },
-
         // =========================
         // SYSTEM FLAGS
         // =========================
@@ -101,6 +124,35 @@ const taskActivitySchema = new Schema(
             type: Boolean,
             default: false,
             index: true,
+        },
+
+        // Read-tracking per user. Keeps a small array of users who have read this activity.
+        readers: {
+            type: [readerSchema],
+            default: []
+        },
+
+        // ========================= // LIFECYCLE // ========================= 
+        isArchived: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
+        archivedAt: {
+            type: Date
+        },
+        isDeleted: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
+        deletedAt: {
+            type: Date
+        },
+        // ========================= // AUDIT // ========================= 
+        updatedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User"
         },
     },
     {
@@ -118,6 +170,18 @@ taskActivitySchema.index({ task: 1, createdAt: -1 });
 
 // Filter activities by type
 taskActivitySchema.index({ type: 1, createdAt: -1 });
+
+// MIDDLEWARE
+
+taskActivitySchema.pre("save", function () {
+    if (this.isModified("isArchived") && this.isArchived) {
+        this.archivedAt = new Date();
+    }
+    if (this.isModified("isDeleted") && this.isDeleted) {
+        this.deletedAt = new Date();
+    }
+    // next();
+});
 
 // =========================
 // MODEL EXPORT

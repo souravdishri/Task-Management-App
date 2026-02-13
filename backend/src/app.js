@@ -53,11 +53,27 @@ app.use(cookieParser());
 // we can only give any name according to own, when it is export default
 import healthcheckRouter from "./routes/healthcheck.routes.js";
 import userRouter from "./routes/user.routes.js";
+import taskRouter from "./routes/task.routes.js";
+import authRouter from "./routes/auth.routes.js";
+import labelRouter from "./routes/label.routes.js";
+import attachmentRouter from "./routes/attachment.routes.js";
+import notificationRouter from "./routes/notification.routes.js";
+import workspaceRouter from "./routes/workspace.routes.js";
+import activityRouter from "./routes/activity.routes.js";
+import commentRouter from "./routes/comment.routes.js";
 
 
 // routes declaration
 app.use("/api/v1/healthcheck", healthcheckRouter)
 app.use("/api/v1/users", userRouter)
+app.use("/api/v1/tasks", taskRouter)
+app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/labels", labelRouter)
+app.use("/api/v1/attachments", attachmentRouter)
+app.use("/api/v1/notifications", notificationRouter)
+app.use("/api/v1/workspaces", workspaceRouter)
+app.use("/api/v1/activities", activityRouter)
+app.use("/api/v1/comments", commentRouter)
 
 // http://localhost:8000/api/v1/users/register
 

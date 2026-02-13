@@ -1,0 +1,1081 @@
+{
+    "info": {
+        "name": "Task Management App - Detailed API Collection",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "version": "1.0.0",
+        "description": "Comprehensive collection covering auth, users, workspaces, tasks, labels, comments, attachments, notifications, and activities. Each request includes small test scripts that persist IDs and tokens into environment variables for chained testing."
+    },
+    "item": [
+        {
+            "name": "Healthcheck",
+            "item": [
+                {
+                    "name": "GET /api/v1/healthcheck",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/healthcheck",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "healthcheck"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "POST /auth/register",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fullName\": \"{{fullName}}\",\n  \"email\": \"{{email}}\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/auth/register",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "auth", "register"]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const b = pm.response.json();",
+                                    "const uid = b?.data?.user?._id || b?.data?._id || b?._id;",
+                                    "if(uid) pm.environment.set('userId', uid);",
+                                    "pm.test('register ok', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /auth/login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"identifier\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/auth/login",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "auth", "login"]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const b = pm.response.json();",
+                                    "if (b?.data?.accessToken) pm.environment.set('accessToken', b.data.accessToken);",
+                                    "if (b?.data?.refreshToken) pm.environment.set('refreshToken', b.data.refreshToken);",
+                                    "pm.test('login ok', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /auth/refresh-token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"refreshToken\": \"{{refreshToken}}\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/auth/refresh-token",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "auth", "refresh-token"]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const b = pm.response.json();",
+                                    "if (b?.data?.accessToken) pm.environment.set('accessToken', b.data.accessToken);",
+                                    "pm.test('refresh ok', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /auth/me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/auth/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "auth", "me"]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const b = pm.response.json();",
+                                    "const uid = b?.data?._id || b?.data?.user?._id || b?._id;",
+                                    "if(uid) pm.environment.set('userId', uid);",
+                                    "pm.test('me ok', () => pm.expect(pm.response.code).to.eql(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /auth/logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/auth/logout",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "auth", "logout"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Users",
+            "item": [
+                {
+                    "name": "GET /users/:id",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/users/{{userId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "users", "{{userId}}"]
+                        }
+                    }
+                },
+                {
+                    "name": "GET /users/workspace/:id",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/users/workspace/{{workspaceId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "users",
+                                "workspace",
+                                "{{workspaceId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /users/me (update profile)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"fullName\": \"Updated {{fullName}}\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/users/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "users", "me"]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /users/change-password",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"currentPassword\": \"{{password}}\", \"newPassword\": \"NewPassw0rd!\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/users/change-password",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "users", "change-password"]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /users/avatar (upload)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "file", "type": "file", "src": "" }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/users/avatar",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "users", "avatar"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Workspaces",
+            "item": [
+                {
+                    "name": "POST /workspaces",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"name\": \"{{workspaceName}}\", \"description\": \"Test workspace\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/workspaces",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "workspaces"]
+                        },
+                        "event": [
+                            {
+                                "listen": "test",
+                                "script": {
+                                    "exec": [
+                                        "const b = pm.response.json(); if(b?.data?.workspace?._id) pm.environment.set('workspaceId', b.data.workspace._id); pm.test('workspace created', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "GET /workspaces",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/workspaces",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "workspaces"]
+                        }
+                    }
+                },
+                {
+                    "name": "GET /workspaces/:id",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "workspaces",
+                                "{{workspaceId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /workspaces/:id (update)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"description\": \"Updated workspace\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "workspaces",
+                                "{{workspaceId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "POST /workspaces/:id/invite",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"email\": \"invitee@example.com\", \"role\": \"member\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/invite",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "workspaces",
+                                "{{workspaceId}}",
+                                "invite"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "POST /workspaces/:id/transfer-ownership",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"newOwnerId\": \"{{userId}}\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/transfer-ownership",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "workspaces",
+                                "{{workspaceId}}",
+                                "transfer-ownership"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tasks",
+            "item": [
+                {
+                    "name": "POST /tasks",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"title\": \"Test Task\", \"description\": \"From Postman\", \"workspace\": \"{{workspaceId}}\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "tasks"]
+                        },
+                        "event": [
+                            {
+                                "listen": "test",
+                                "script": {
+                                    "exec": [
+                                        "const b = pm.response.json(); if(b?.data?.task?._id) pm.environment.set('taskId', b.data.task._id); pm.test('task created', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "GET /tasks (list)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks?workspaceId={{workspaceId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "tasks"],
+                            "query": [
+                                {
+                                    "key": "workspaceId",
+                                    "value": "{{workspaceId}}"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "GET /tasks/:id",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "tasks", "{{taskId}}"]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /tasks/:id (update)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"description\": \"Updated from Postman\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "tasks", "{{taskId}}"]
+                        }
+                    }
+                },
+                {
+                    "name": "DELETE /tasks/:id (archive)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "tasks", "{{taskId}}"]
+                        }
+                    }
+                },
+                {
+                    "name": "POST /tasks/:id/assign-self",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/assign-self",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "assign-self"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "POST /tasks/:id/labels (attach)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"labels\": [\"{{labelId}}\"] }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/labels",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "labels"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Labels",
+            "item": [
+                {
+                    "name": "POST /labels",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"name\": \"{{labelName}}\", \"scope\": \"workspace\", \"workspace\": \"{{workspaceId}}\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/labels",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "labels"]
+                        },
+                        "event": [
+                            {
+                                "listen": "test",
+                                "script": {
+                                    "exec": [
+                                        "const b = pm.response.json(); if (b?.data?.label?._id) pm.environment.set('labelId', b.data.label._id); pm.test('label created', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "GET /labels",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/labels?workspaceId={{workspaceId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "labels"],
+                            "query": [
+                                {
+                                    "key": "workspaceId",
+                                    "value": "{{workspaceId}}"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /labels/:id",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"name\": \"Updated Label\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/labels/{{labelId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "labels", "{{labelId}}"]
+                        }
+                    }
+                },
+                {
+                    "name": "DELETE /labels/:id",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/labels/{{labelId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "labels", "{{labelId}}"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Comments",
+            "item": [
+                {
+                    "name": "POST /tasks/:id/comments",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"content\": \"Hello comment\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/comments",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "comments"
+                            ]
+                        },
+                        "event": [
+                            {
+                                "listen": "test",
+                                "script": {
+                                    "exec": [
+                                        "const b = pm.response.json();",
+                                        "const cid = b?.data?.comment?._id || b?.data?._id || b?._id;",
+                                        "if (cid) pm.environment.set('commentId', cid);",
+                                        "pm.test('comment created', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "GET /tasks/:id/comments",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/comments",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "comments"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /comments/:id",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{ \"content\": \"Edited comment from Postman\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "comments", "{{commentId}}"]
+                        }
+                    }
+                },
+                {
+                    "name": "DELETE /comments/:id",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/comments/{{commentId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "comments", "{{commentId}}"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Attachments",
+            "item": [
+                {
+                    "name": "POST /tasks/:id/attachments",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "file", "type": "file", "src": "" },
+                                {
+                                    "key": "type",
+                                    "type": "text",
+                                    "value": "file"
+                                }
+                            ]
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/attachments",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "attachments"
+                            ]
+                        },
+                        "event": [
+                            {
+                                "listen": "test",
+                                "script": {
+                                    "exec": [
+                                        "const b = pm.response.json();",
+                                        "const aid = b?.data?.attachment?._id || b?.data?._id || b?._id;",
+                                        "if (aid) pm.environment.set('attachmentId', aid);",
+                                        "pm.test('uploaded', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "GET /tasks/:id/attachments",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/attachments",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "attachments"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "DELETE /tasks/:id/attachments/:id",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/tasks/{{taskId}}/attachments/{{attachmentId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tasks",
+                                "{{taskId}}",
+                                "attachments",
+                                "{{attachmentId}}"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Notifications",
+            "item": [
+                {
+                    "name": "GET /notifications/me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/notifications/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "notifications", "me"]
+                        }
+                    }
+                },
+                {
+                    "name": "GET /notifications/unread-count",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/notifications/unread-count",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "unread-count"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "PATCH /notifications/:id/mark-read",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "body": { "mode": "raw", "raw": "{ \"read\": true }" },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/notifications/{{notificationId}}/mark-read",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "{{notificationId}}",
+                                "mark-read"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Activities",
+            "item": [
+                {
+                    "name": "GET /activities/tasks/:id/activities",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/activities/tasks/{{taskId}}/activities",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "v1",
+                                "activities",
+                                "tasks",
+                                "{{taskId}}",
+                                "activities"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "GET /activities/me",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/activities/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "v1", "activities", "me"]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

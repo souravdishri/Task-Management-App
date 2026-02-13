@@ -2,8 +2,21 @@
 
 import mongoose, { Schema } from "mongoose";
 
+const entitySchema = new Schema(
+    {
+        type: {
+            type: String,
+            enum: ["Task", "Comment", "Workspace", "Attachment"],
+            required: true,
+        },
+        id: { type: Schema.Types.ObjectId, required: true },
+    },
+    { _id: false }
+);
+
 const notificationSchema = new Schema(
     {
+        // Relations
         recipient: {
             type: Schema.Types.ObjectId,
             ref: "User",
@@ -23,6 +36,7 @@ const notificationSchema = new Schema(
             index: true
         },
 
+        // Type
         type: {
             type: String,
             enum: [
@@ -42,28 +56,22 @@ const notificationSchema = new Schema(
 
         // Generic reference system (future-proof)
         entity: {
-            type: {
-                type: String,
-                enum: ["Task", "Comment", "Workspace", "Attachment"],
-                required: true
-            },
-            id: {
-                type: Schema.Types.ObjectId,
-                required: true
-            }
+            type: entitySchema,
+            required: true
         },
 
+        // Content
         message: {
             type: String,
             trim: true
         },
 
+        // flexible previews
         metadata: {
             type: Schema.Types.Mixed
-            // Example:
-            // { taskTitle, commentPreview, attachmentName }
         },
 
+        // Lifecycle
         isRead: {
             type: Boolean,
             default: false,
@@ -76,11 +84,33 @@ const notificationSchema = new Schema(
 
         isArchived: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+            index: true
+        },
+
+        archivedAt: {
+            type: Date
+        },
+
+        isDeleted: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
+
+        deletedAt: {
+            type: Date
+        },
+
+        // Audit
+        updatedBy: {
+            type: Schema.Types.ObjectId,
+            ref: "User"
+        },
     },
     {
-        timestamps: true
+        timestamps: true,
+        versionKey: false   //
     }
 );
 
@@ -90,12 +120,18 @@ INDEXES (Performance)
 
 // Fetch unread notifications fast
 notificationSchema.index({ recipient: 1, isRead: 1 });
+notificationSchema.index({ recipient: 1, workspace: 1, isRead: 1 });
 
-// Workspace isolation
-notificationSchema.index({ workspace: 1 });
-
-// Cleanup / archival queries
-notificationSchema.index({ isArchived: 1 });
+// Middleware
+notificationSchema.pre("save", function () {
+    if (this.isModified("isArchived") && this.isArchived) {
+        this.archivedAt = new Date();
+    }
+    if (this.isModified("isDeleted") && this.isDeleted) {
+        this.deletedAt = new Date();
+    }
+    // next();
+});
 
 export const Notification = mongoose.model(
     "Notification",
