@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useState } from "react";
+import { useWorkspacesQuery } from "../../workspace/hooks/useWorkspacesQuery.js";
+import { CreateWorkspaceForm } from "../../workspace/components/CreateWorkspaceForm.jsx";
+import { useTasksQuery } from "../hooks/useTasksQuery.js";
+import { useCreateTaskMutation } from "../hooks/useCreateTaskMutation.js";
+import { useUpdateTaskMutation } from "../hooks/useUpdateTaskMutation.js";
+import { useArchiveTaskMutation } from "../hooks/useArchiveTaskMutation.js";
+import { TaskForm } from "../components/TaskForm.jsx";
+import { TaskList } from "../components/TaskList.jsx";
+
+function getStoredWorkspaceId() {
+  try {
+    return localStorage.getItem("tma.workspaceId") || "";
+  } catch {
+    return "";
+  }
+}
+
+function setStoredWorkspaceId(id) {
+  try {
+    localStorage.setItem("tma.workspaceId", id);
+  } catch {
+    // ignore
+  }
+}
+
+export function TasksPage() {
+  const [workspaceId, setWorkspaceId] = useState(getStoredWorkspaceId());
+  const [editingTask, setEditingTask] = useState(null);
+
+  const workspacesQuery = useWorkspacesQuery();
+  const workspaces = workspacesQuery.data?.workspaces ?? [];
+
+  // Auto-pick first workspace if none selected
+  useEffect(() => {
+    if (!workspaceId && workspaces.length > 0) {
+      const first = workspaces[0]._id;
+      setWorkspaceId(first);
+      setStoredWorkspaceId(first);
+    }
+  }, [workspaceId, workspaces]);
+
+  const listParams = useMemo(
+    () => ({ workspaceId, isArchived: "false", page: 1, limit: 50 }),
+    [workspaceId],
+  );
+
+  const tasksQuery = useTasksQuery(listParams);
+  const createTaskMutation = useCreateTaskMutation(listParams);
+  const updateTaskMutation = useUpdateTaskMutation(listParams);
+  const archiveTaskMutation = useArchiveTaskMutation(listParams);
+
+  const onWorkspaceChange = (e) => {
+    const id = e.target.value;
+    setWorkspaceId(id);
+    setStoredWorkspaceId(id);
+    setEditingTask(null);
+  };
+
+  const tasks = tasksQuery.data?.tasks ?? [];
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-800">Tasks</h2>
+          <p className="text-sm text-gray-600">Select a workspace to view and manage tasks.</p>
+        </div>
+
+        <div className="min-w-[220px]">
+          <label className="block text-xs font-medium text-gray-700" htmlFor="workspace">
+            Workspace
+          </label>
+          <select
+            id="workspace"
+            value={workspaceId}
+            onChange={onWorkspaceChange}
+            className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          >
+            <option value="">Select…</option>
+            {workspaces.map((w) => (
+              <option key={w._id} value={w._id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {workspacesQuery.isLoading ? <p className="text-sm text-gray-600">Loading workspaces…</p> : null}
+
+      {!workspacesQuery.isLoading && workspaces.length === 0 ? (
+        <div className="space-y-4">
+          <p className="text-sm text-gray-700">
+            You don&apos;t have any workspaces yet. Create one to start using tasks.
+          </p>
+          <CreateWorkspaceForm />
+        </div>
+      ) : null}
+
+      {workspaceId ? (
+        <div className="rounded-lg border bg-white p-4 shadow-sm">
+          <h3 className="text-sm font-semibold text-gray-800">
+            {editingTask ? "Edit task" : "Create task"}
+          </h3>
+
+          <div className="mt-3">
+            <TaskForm
+              mode={editingTask ? "edit" : "create"}
+              workspaceId={workspaceId}
+              initialTask={editingTask}
+              isSubmitting={createTaskMutation.isPending || updateTaskMutation.isPending}
+              onSubmit={(payload) => {
+                if (editingTask) {
+                  updateTaskMutation.mutate(payload, { onSuccess: () => setEditingTask(null) });
+                } else {
+                  createTaskMutation.mutate(payload);
+                }
+              }}
+              serverError={
+                createTaskMutation.error?.message ||
+                updateTaskMutation.error?.message ||
+                ""
+              }
+            />
+
+            {editingTask ? (
+              <button
+                type="button"
+                className="mt-3 text-sm text-gray-600 hover:text-gray-800"
+                onClick={() => setEditingTask(null)}
+              >
+                Cancel editing
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {workspaceId ? (
+        <div className="space-y-3">
+          {tasksQuery.isLoading ? <p className="text-sm text-gray-600">Loading tasks…</p> : null}
+          {tasksQuery.isError ? (
+            <p className="text-sm text-red-600">{tasksQuery.error?.message || "Failed to load tasks"}</p>
+          ) : null}
+          {!tasksQuery.isLoading && !tasksQuery.isError ? (
+            <TaskList
+              tasks={tasks}
+              onEdit={(t) => setEditingTask(t)}
+              onArchive={(id) => archiveTaskMutation.mutate(id)}
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
