@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export function TaskCard({ task, onEdit, onArchive }) {
   return (
     <div
@@ -16,6 +18,12 @@ export function TaskCard({ task, onEdit, onArchive }) {
         </div>
 
         <div className="flex gap-2">
+          <Link
+            to={`/app/tasks/${task._id}`}
+            className="rounded-md border px-2 py-1 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            View
+          </Link>
           <button
             type="button"
             onClick={() => onEdit(task)}

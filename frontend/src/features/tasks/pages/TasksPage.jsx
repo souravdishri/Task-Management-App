@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useWorkspacesQuery } from "../../workspace/hooks/useWorkspacesQuery.js";
 import { CreateWorkspaceForm } from "../../workspace/components/CreateWorkspaceForm.jsx";
 import { useTasksQuery } from "../hooks/useTasksQuery.js";
@@ -84,6 +85,16 @@ export function TasksPage() {
               </option>
             ))}
           </select>
+          {workspaceId ? (
+            <div className="mt-2 text-right">
+              <Link
+                to={`/app/workspaces/${workspaceId}/settings`}
+                className="text-xs font-medium text-blue-600 hover:underline"
+              >
+                Workspace settings
+              </Link>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -139,6 +150,14 @@ export function TasksPage() {
 
       {workspaceId ? (
         <div className="space-y-3">
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-medium">Archived tasks / Unarchive</p>
+            <p className="mt-1 text-xs">
+              Unarchive is not available yet because the backend doesn&apos;t expose an unarchive
+              endpoint. Once backend supports it (e.g. <span className="font-mono">PATCH /api/v1/tasks/:id/unarchive</span>),
+              we&apos;ll add an Archived tab here.
+            </p>
+          </div>
           {tasksQuery.isLoading ? <p className="text-sm text-gray-600">Loading tasks…</p> : null}
           {tasksQuery.isError ? (
             <p className="text-sm text-red-600">{tasksQuery.error?.message || "Failed to load tasks"}</p>

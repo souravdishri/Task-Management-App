@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createWorkspaceApi } from "../api/workspaceApi.js";
-import { workspaceKeys } from "./useWorkspacesQuery.js";
+import { createWorkspaceApi } from "../api/workspacesApi.js";
+import { workspaceKeys } from "./workspaceKeys.js";
 
 export function useCreateWorkspaceMutation() {
   const qc = useQueryClient();

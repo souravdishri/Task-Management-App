@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { getMyWorkspacesApi } from "../api/workspaceApi.js";
-
-export const workspaceKeys = {
-  all: ["workspaces"],
-};
+import { getMyWorkspacesApi } from "../api/workspacesApi.js";
+import { workspaceKeys } from "./workspaceKeys.js";
 
 export function useWorkspacesQuery() {
   return useQuery({

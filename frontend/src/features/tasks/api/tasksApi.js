@@ -30,3 +30,55 @@ export async function archiveTaskApi(taskId) {
   return { task: res.data.data.task };
 }
 
+export async function getTaskByIdApi(taskId) {
+  const res = await axiosClient.get(`/api/v1/tasks/${taskId}`);
+  return { task: res.data.data.task };
+}
+
+export async function deleteTaskPermanentlyApi(taskId) {
+  const res = await axiosClient.delete(`/api/v1/tasks/${taskId}/permanent`);
+  return { task: res.data.data.task };
+}
+
+export async function updateTaskStatusApi({ taskId, status }) {
+  const res = await axiosClient.patch(`/api/v1/tasks/${taskId}/status`, { status });
+  return { task: res.data.data.task };
+}
+
+export async function assignUsersToTaskApi({ taskId, userIds }) {
+  const res = await axiosClient.post(`/api/v1/tasks/${taskId}/assignees`, { userIds });
+  return { task: res.data.data.task };
+}
+
+export async function unassignUserFromTaskApi({ taskId, userId }) {
+  const res = await axiosClient.delete(`/api/v1/tasks/${taskId}/assignees/${userId}`);
+  return { task: res.data.data.task };
+}
+
+export async function assignTaskToSelfApi(taskId) {
+  const res = await axiosClient.post(`/api/v1/tasks/${taskId}/assign-self`, {});
+  return { task: res.data.data.task };
+}
+
+export async function reorderTasksApi({ workspaceId, items }) {
+  // items: [{ taskId, order }]
+  const res = await axiosClient.patch(`/api/v1/tasks/reorder/${workspaceId}`, { items });
+  return res.data.data;
+}
+
+export async function bulkUpdateTasksApi({ workspaceId, updates }) {
+  // updates: [{ taskId, patch }]
+  const res = await axiosClient.patch(`/api/v1/tasks/bulk-update/${workspaceId}`, { updates });
+  return res.data.data;
+}
+
+export async function addLabelsToTaskApi({ taskId, labelIds }) {
+  const res = await axiosClient.post(`/api/v1/tasks/${taskId}/labels`, { labelIds });
+  return { task: res.data.data.task };
+}
+
+export async function removeLabelFromTaskApi({ taskId, labelId }) {
+  const res = await axiosClient.delete(`/api/v1/tasks/${taskId}/labels/${labelId}`);
+  return { task: res.data.data.task };
+}
+

@@ -24,6 +24,7 @@ import { queryClient } from "../../shared/lib/queryClient.js";
 import { setSessionExpiredHandler } from "../../shared/lib/axiosClient.js";
 import { logout } from "../../features/auth/store/authSlice.js";
 import { AuthBootstrap } from "../components/AuthBootstrap.jsx";
+import { onLogoutBroadcast } from "../../shared/utils/storageEvents.js";
 
 /**
  * Sets the global "session expired" callback so axios can trigger logout + redirect when refresh fails.
@@ -35,6 +36,15 @@ function SessionExpiredHandler({ children }) {
 
   useEffect(() => {
     setSessionExpiredHandler(() => {
+      dispatch(logout());
+      queryClient.clear();
+      navigate("/auth/login", { replace: true });
+    });
+  }, [dispatch, navigate]);
+
+  useEffect(() => {
+    // If another tab logs out, clear this tab too.
+    return onLogoutBroadcast(() => {
       dispatch(logout());
       queryClient.clear();
       navigate("/auth/login", { replace: true });

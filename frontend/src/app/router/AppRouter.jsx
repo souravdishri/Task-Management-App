@@ -21,6 +21,8 @@ import { PublicRoute } from "../../shared/components/routing/PublicRoute.jsx";
 import { LoginPage } from "../../features/auth/pages/LoginPage.jsx";
 import { RegisterPage } from "../../features/auth/pages/RegisterPage.jsx";
 import { TasksPage } from "../../features/tasks/pages/TasksPage.jsx";
+import { TaskDetailsPage } from "../../features/tasks/pages/TaskDetailsPage.jsx";
+import { WorkspaceSettingsPage } from "../../features/workspace/pages/WorkspaceSettingsPage.jsx";
 import { useAppSelector } from "../hooks/useAppSelector.js";
 import { selectIsAuthenticated } from "../../features/auth/store/authSlice.js";
 
@@ -63,6 +65,8 @@ export function AppRouter() {
         }
       >
         <Route path="tasks" element={<TasksPage />} />
+        <Route path="tasks/:taskId" element={<TaskDetailsPage />} />
+        <Route path="workspaces/:workspaceId/settings" element={<WorkspaceSettingsPage />} />
         <Route index element={<Navigate to="tasks" replace />} />
       </Route>
 

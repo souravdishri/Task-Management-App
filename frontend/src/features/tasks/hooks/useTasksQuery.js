@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getTasksApi } from "../api/tasksApi.js";
 
 export const taskKeys = {
@@ -10,6 +10,7 @@ export function useTasksQuery(params) {
     queryKey: taskKeys.list(params),
     queryFn: () => getTasksApi(params),
     enabled: Boolean(params?.workspaceId),
+    placeholderData: keepPreviousData,
   });
 }
 
