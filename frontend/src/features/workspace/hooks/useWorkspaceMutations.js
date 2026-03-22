@@ -15,8 +15,10 @@ export function useUpdateWorkspaceMutation(workspaceId) {
   return useMutation({
     mutationFn: updateWorkspaceApi,
     onSuccess: (data) => {
-      qc.setQueryData(workspaceKeys.detail(workspaceId), data);
-      qc.invalidateQueries({ queryKey: workspaceKeys.all });
+      console.log("updateWorkspaceMutation onSuccess", data);
+
+      qc.setQueryData(workspaceKeys.detail(workspaceId), data); // update the workspace in the cache
+      qc.invalidateQueries({ queryKey: workspaceKeys.all });  // invalidate the all workspaces query to get the latest data
     },
   });
 }
