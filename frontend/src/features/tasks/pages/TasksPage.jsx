@@ -9,6 +9,7 @@ import { useArchiveTaskMutation } from "../hooks/useArchiveTaskMutation.js";
 import { TaskForm } from "../components/TaskForm.jsx";
 import { TaskList } from "../components/TaskList.jsx";
 
+// here we are getting the workspace id from the local storage
 function getStoredWorkspaceId() {
   try {
     return localStorage.getItem("tma.workspaceId") || "";
@@ -17,6 +18,7 @@ function getStoredWorkspaceId() {
   }
 }
 
+// here we are setting the workspace id to the local storage
 function setStoredWorkspaceId(id) {
   try {
     localStorage.setItem("tma.workspaceId", id);
@@ -25,14 +27,19 @@ function setStoredWorkspaceId(id) {
   }
 }
 
+// here we are getting the workspace id from the local storage and setting the workspace id to the local storage
 export function TasksPage() {
   const [workspaceId, setWorkspaceId] = useState(getStoredWorkspaceId());
+  // here we are using the `editingTask` state to store the task id when we are editing it
+  // so that we can use it to `update` the task when we are editing it, 
+  // `cancel` the editing when we are done editing
+  // and `delete` the task when we are done editing
   const [editingTask, setEditingTask] = useState(null);
 
   const workspacesQuery = useWorkspacesQuery();
   const workspaces = workspacesQuery.data?.workspaces ?? [];
 
-  // Auto-pick first workspace if none selected
+  // here we are auto-picking the first workspace if none selected
   useEffect(() => {
     if (!workspaceId && workspaces.length > 0) {
       const first = workspaces[0]._id;
@@ -41,16 +48,22 @@ export function TasksPage() {
     }
   }, [workspaceId, workspaces]);
 
+  // here we are creating the list params for the tasks query
   const listParams = useMemo(
     () => ({ workspaceId, isArchived: "false", page: 1, limit: 50 }),
     [workspaceId],
   );
 
+  // here we are creating the tasks query
   const tasksQuery = useTasksQuery(listParams);
+  // here we are creating the create task mutation
   const createTaskMutation = useCreateTaskMutation(listParams);
+  // here we are creating the update task mutation
   const updateTaskMutation = useUpdateTaskMutation(listParams);
+  // here we are creating the archive task mutation
   const archiveTaskMutation = useArchiveTaskMutation(listParams);
 
+  // here we are handling the workspace change
   const onWorkspaceChange = (e) => {
     const id = e.target.value;
     setWorkspaceId(id);
@@ -58,6 +71,7 @@ export function TasksPage() {
     setEditingTask(null);
   };
 
+  // here we are getting the tasks from the tasks query
   const tasks = tasksQuery.data?.tasks ?? [];
 
   return (
@@ -148,6 +162,7 @@ export function TasksPage() {
         </div>
       ) : null}
 
+      {/* here we are displaying the tasks list if the workspace is selected */}
       {workspaceId ? (
         <div className="space-y-3">
           <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -165,7 +180,9 @@ export function TasksPage() {
           {!tasksQuery.isLoading && !tasksQuery.isError ? (
             <TaskList
               tasks={tasks}
+              // here we are setting the editing task to the task when we are editing it
               onEdit={(t) => setEditingTask(t)}
+              // here we are archiving the task when we are archiving it
               onArchive={(id) => archiveTaskMutation.mutate(id)}
             />
           ) : null}
