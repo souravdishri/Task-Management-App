@@ -72,6 +72,7 @@ export function TasksPage() {
   };
 
   // here we are getting the tasks from the tasks query
+  // getting `data` from the `cache`, so it contains `optimistic`
   const tasks = tasksQuery.data?.tasks ?? [];
 
   return (
