@@ -92,6 +92,7 @@ export function useRemoveLabelFromTaskMutation(listParams) {
 
 export function useReorderTasksMutation(workspaceId) {
   return useMutation({
+    // we use the "Callback" Way (When you need to "inject" extra data)
     mutationFn: (items) => reorderTasksApi({ workspaceId, items }),
   });
 }
@@ -101,4 +102,41 @@ export function useBulkUpdateTasksMutation(workspaceId) {
     mutationFn: (updates) => bulkUpdateTasksApi({ workspaceId, updates }),
   });
 }
+
+
+
+// Notes:
+// The reason you use a callback function (the arrow function (items) => ...) instead of passing the API function directly is because of `parameter mismatch`.
+
+// The difference comes down to who provides the data and how many arguments the API function expects.
+
+// 1. The "Normal" Way (Direct Reference)
+// mutationFn: addLabelsToTaskApi
+
+// When to use it: 
+// Use this when your API function (`addLabelsToTaskApi`) is designed to take `exactly one argument`, 
+// and that argument contains `everything` needed for the request.
+// How it works: 
+// When you call .mutate({ taskId, labels }) in your component, React Query takes that object and hands it directly to the API function.
+// Arguments: 
+// Takes exactly `one` argument from `.mutate()`.
+
+
+// 2. The "Callback" Way (Arrow Function)
+// mutationFn: (items) => reorderTasksApi({ workspaceId, items })
+
+// When to use it: 
+// Use this when your API function needs `extra data` that the component calling it doesn't have (or shouldn't have to worry about).
+// How it works: 
+// In this case, `workspaceId` is already known by the hook (from `workspaceId` or a variable), 
+// but `items` only exists when the user actually performs the action. 
+// The callback "glues" them together.
+// Arguments:
+// Merges data from `.mutate()` and `variables` in the hook.
+
+// Rule of Thumb:
+// - If your API function signature is `apiFunc(data)`, go Normal.
+// - If your API function signature is `apiFunc(id, data)` or requires `variables` from outside the `mutate` call, go Callback.
+
+
 
