@@ -187,6 +187,29 @@ const archiveTask = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Unarchive task
+ * @route PATCH /api/v1/tasks/:taskId/unarchive
+ * @access MEMBER (own) / ADMIN / OWNER
+ */
+const unarchiveTask = asyncHandler(async (req, res) => {
+    const { taskId } = req.params;
+
+    validateObjectId(taskId, "Task ID");
+
+    const task = await Task.findOneAndUpdate(
+        { _id: taskId },
+        { $set: { isArchived: false } },
+        { new: true }
+    );
+
+    if (!task) throw new ApiError(404, "Task not found");
+
+    return res.status(200).json(
+        new ApiResponse(200, { task }, "Task unarchived successfully")
+    );
+});
+
+/**
  * Permanently delete task
  * @route DELETE /api/v1/tasks/:taskId/permanent
  * @access OWNER
@@ -600,6 +623,7 @@ export {
     getTaskById,
     updateTask,
     archiveTask,
+    unarchiveTask,
     deleteTaskPermanently,
     assignUsersToTask,
     unassignUserFromTask,

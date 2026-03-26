@@ -15,6 +15,7 @@ router.get("/", verifyJWT, taskController.getTasks);
 router.get("/:taskId", verifyJWT, taskController.getTaskById);
 router.patch("/:taskId", verifyJWT, taskController.updateTask);
 router.delete("/:taskId", verifyJWT, taskController.archiveTask);
+router.patch("/:taskId/unarchive", verifyJWT, taskController.unarchiveTask);
 router.delete("/:taskId/permanent", verifyJWT, taskController.deleteTaskPermanently);
 
 router.post("/:taskId/assignees", verifyJWT, taskController.assignUsersToTask);
