@@ -1,6 +1,7 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { useWorkspaceDetailQuery } from "../hooks/useWorkspaceDetailQuery.js";
+import { LabelManager } from "../../labels/components/LabelManager.jsx";
 import {
   useUpdateWorkspaceMutation,
   useArchiveWorkspaceMutation,
@@ -180,6 +181,10 @@ export function WorkspaceSettingsPage() {
             This backend invite expects a <span className="font-mono">userId</span>.
           </p>
         </div>
+      </div>
+
+      <div className="rounded-lg border bg-white p-4 shadow-sm">
+        <LabelManager workspaceId={workspaceId} />
       </div>
 
       <div className="rounded-lg border bg-white p-4 shadow-sm">

@@ -6,6 +6,8 @@ import { Outlet } from "react-router-dom";
 import { useAppSelector } from "../../../app/hooks/useAppSelector.js";
 import { selectUser } from "../../../features/auth/store/authSlice.js";
 import { useLogoutMutation } from "../../../features/auth/hooks/useLogoutMutation.js";
+import { NotificationsDropdown } from "../../../features/notifications/components/NotificationsDropdown.jsx";
+import { Button } from "../../components/ui/button.jsx";
 
 export function AppLayout() {
   const user = useAppSelector(selectUser);
@@ -23,14 +25,15 @@ export function AppLayout() {
                 <p className="text-xs text-gray-500">{user.email}</p>
               </div>
             ) : null}
-            <button
+            <NotificationsDropdown />
+            <Button
               type="button"
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
-              className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              variant="outline"
             >
               {logoutMutation.isPending ? "Logging out…" : "Logout"}
-            </button>
+            </Button>
           </div>
         </div>
       </header>

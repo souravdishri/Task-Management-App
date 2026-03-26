@@ -13,11 +13,21 @@ import {
 import { TaskForm } from "../components/TaskForm.jsx";
 import { CommentsPanel } from "../../comments/components/CommentsPanel.jsx";
 import { AttachmentsPanel } from "../../attachments/components/AttachmentsPanel.jsx";
+import { useLabelsQuery } from "../../labels/hooks/useLabelsQuery.js";
+import { LabelBadge } from "../../labels/components/LabelBadge.jsx";
 
 export function TaskDetailsPage() {
   const { taskId } = useParams();
   const detailQuery = useTaskDetailQuery(taskId);
   const task = detailQuery.data?.task;
+
+  const labelsQuery = useLabelsQuery({ workspaceId: task?.workspace, search: "" });
+  const labels = labelsQuery.data?.labels ?? [];
+  const labelsById = useMemo(() => {
+    const map = {};
+    for (const l of labels) map[String(l._id ?? l.id)] = l;
+    return map;
+  }, [labels]);
 
   // We reuse listParams just to invalidate list caches; workspaceId can come from task once loaded.
   const listParams = useMemo(
@@ -54,6 +64,16 @@ export function TaskDetailsPage() {
         <div>
           <h2 className="text-lg font-semibold text-gray-800">Task details</h2>
           <p className="text-sm text-gray-600">{task.title}</p>
+          {task.labels?.length ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {task.labels.map((labelId) => {
+                const id = String(labelId);
+                const label = labelsById[id];
+                if (!label) return <LabelBadge key={id} label={{ id, name: "Unknown", color: "#6b7280" }} />;
+                return <LabelBadge key={id} label={label} />;
+              })}
+            </div>
+          ) : null}
         </div>
         <Link className="text-sm text-blue-600 hover:underline" to="/app/tasks">
           Back

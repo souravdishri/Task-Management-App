@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTaskSchema, updateTaskSchema } from "../schemas/taskSchemas.js";
+import { LabelMultiSelect } from "../../labels/components/LabelMultiSelect.jsx";
 
 /**
  * Reusable task form for create/edit.
@@ -20,6 +21,8 @@ export function TaskForm({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
     reset,
   } = useForm({
@@ -31,6 +34,7 @@ export function TaskForm({
             description: initialTask?.description ?? "",
             status: initialTask?.status ?? "todo",
             priority: initialTask?.priority ?? "medium",
+            labels: Array.isArray(initialTask?.labels) ? initialTask.labels.map(String) : [],
           }
         : {
             title: "",
@@ -38,8 +42,11 @@ export function TaskForm({
             status: "todo",
             priority: "medium",
             workspace: workspaceId ?? "",
+            labels: [],
           },
   });
+
+  const selectedLabels = watch("labels") ?? [];
 
   const submit = (values) => {
     if (mode === "edit") {
@@ -51,7 +58,14 @@ export function TaskForm({
     }
 
     onSubmit({ ...values, workspace: workspaceId });
-    reset({ title: "", description: "", status: "todo", priority: "medium", workspace: workspaceId });
+    reset({
+      title: "",
+      description: "",
+      status: "todo",
+      priority: "medium",
+      workspace: workspaceId,
+      labels: [],
+    });
   };
 
   return (
@@ -121,6 +135,18 @@ export function TaskForm({
             <p className="mt-1 text-sm text-red-600">{errors.priority.message}</p>
           )}
         </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700" htmlFor={`${mode}-labels`}>
+          Labels
+        </label>
+        <LabelMultiSelect
+          workspaceId={workspaceId}
+          selectedLabelIds={selectedLabels}
+          onChange={(next) => setValue("labels", next, { shouldDirty: true })}
+          disabled={isSubmitting}
+        />
       </div>
 
       <button

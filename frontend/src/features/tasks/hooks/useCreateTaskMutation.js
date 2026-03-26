@@ -29,6 +29,7 @@ export function useCreateTaskMutation(paramsForList) {
         description: newTask.description ?? "",
         status: newTask.status ?? "todo",
         priority: newTask.priority ?? "medium",
+        labels: Array.isArray(newTask.labels) ? newTask.labels : [],
         workspace: newTask.workspace,
         createdAt: new Date().toISOString(),
         optimistic: true,

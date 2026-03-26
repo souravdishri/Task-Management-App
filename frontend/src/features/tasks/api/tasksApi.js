@@ -30,6 +30,11 @@ export async function archiveTaskApi(taskId) {
   return { task: res.data.data.task };
 }
 
+export async function unarchiveTaskApi(taskId) {
+  const res = await axiosClient.patch(`/api/v1/tasks/${taskId}/unarchive`, {});
+  return { task: res.data.data.task };
+}
+
 export async function getTaskByIdApi(taskId) {
   const res = await axiosClient.get(`/api/v1/tasks/${taskId}`);
   return { task: res.data.data.task };
@@ -61,19 +66,22 @@ export async function assignTaskToSelfApi(taskId) {
 }
 
 export async function reorderTasksApi({ workspaceId, items }) {
-  // items: [{ taskId, order }]
-  const res = await axiosClient.patch(`/api/v1/tasks/reorder/${workspaceId}`, { items });
+  // Backend expects body: { orders: [{ taskId, order }] }
+  const orders = Array.isArray(items) ? items : [];
+  const res = await axiosClient.patch(`/api/v1/tasks/reorder/${workspaceId}`, { orders });
   return res.data.data;
 }
 
 export async function bulkUpdateTasksApi({ workspaceId, updates }) {
-  // updates: [{ taskId, patch }]
-  const res = await axiosClient.patch(`/api/v1/tasks/bulk-update/${workspaceId}`, { updates });
+  // Backend expects body: { items: [{ taskId, updates: {...} }] }
+  const items = Array.isArray(updates) ? updates : [];
+  const res = await axiosClient.patch(`/api/v1/tasks/bulk-update/${workspaceId}`, { items });
   return res.data.data;
 }
 
 export async function addLabelsToTaskApi({ taskId, labelIds }) {
-  const res = await axiosClient.post(`/api/v1/tasks/${taskId}/labels`, { labelIds });
+  // Backend expects body: { labels: [...] }
+  const res = await axiosClient.post(`/api/v1/tasks/${taskId}/labels`, { labels: labelIds });
   return { task: res.data.data.task };
 }
 
