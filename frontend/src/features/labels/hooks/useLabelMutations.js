@@ -38,3 +38,24 @@ export function useDeleteLabelMutation() {
   });
 }
 
+
+
+// Notes:
+
+// What does `exact: false` do? (The "Fuzzy" Match)
+// This is a powerful feature of React Query.
+// When you call `invalidateQueries`, React Query looks for matching keys in its cache to refresh them.
+
+// If `exact: true`: 
+// It only refreshes the query that matches the array `perfectly`.
+// Example: 
+// If your key is `["labels", "workspace123"]`, it won't refresh `["labels", "workspace123", "search-term"]`.
+
+// If `exact: false` (Default): 
+// it refreshes any query key that `starts with` that array.
+// Example: 
+// Using `queryKey: ["labels"]` with `exact: false` will refresh:
+// ["labels"]
+// ["labels", "workspace123"]
+// ["labels", "workspace456", "active"]
+
