@@ -168,6 +168,8 @@ export function LabelManager({ workspaceId }) {
                       </div>
                     </div>
 
+                    {/* You are seeing `two` different ways to use the `useForm` hook in the same file. One uses `destructuring`, and the other uses `object property access`. */}
+                    {/* `The Reason`: You cannot destructure `two` hooks that have the `same` function names in the `same` component. If you `destructured` both, you would have `two` variables named `register` and `two` named `handleSubmit`, which would `crash` your code. */}
                     {isEditing ? (
                       <form
                         onSubmit={editForm.handleSubmit(onUpdate)}
@@ -218,4 +220,16 @@ export function LabelManager({ workspaceId }) {
     </div>
   );
 }
+
+
+
+// Notes:
+// The `useEffect` - How data gets into the Edit form
+// Since the `Edit form` is hidden until you click "Edit," we use a `useEffect` to fill the `inputs`:
+// 1. You click "Edit" 
+// 2. `setEditingId(id)` runs.
+// 3. `editingLabel` is calculated using `useMemo`.
+// 4. The `useEffect` sees `editingLabel` has changed and calls `editForm.reset(editingLabel)`.
+// 5. `reset()` fills all the `editForm.register` inputs with the `existing` label's data.
+
 
