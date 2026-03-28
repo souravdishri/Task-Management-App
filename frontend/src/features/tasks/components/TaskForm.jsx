@@ -34,6 +34,7 @@ export function TaskForm({
             description: initialTask?.description ?? "",
             status: initialTask?.status ?? "todo",
             priority: initialTask?.priority ?? "medium",
+            // It converts every `ID` in the array into a clean `String`.
             labels: Array.isArray(initialTask?.labels) ? initialTask.labels.map(String) : [],
           }
         : {
@@ -46,6 +47,9 @@ export function TaskForm({
           },
   });
 
+  // watch("labels"): This "subscribes" to the value of `labels` in the form state. 
+  // Every time a label is `added` or `removed`, `watch` catches it so the UI can re-render. 
+  // We store this in `selectedLabels`.
   const selectedLabels = watch("labels") ?? [];
 
   const submit = (values) => {
@@ -143,7 +147,14 @@ export function TaskForm({
         </label>
         <LabelMultiSelect
           workspaceId={workspaceId}
-          selectedLabelIds={selectedLabels}
+          selectedLabelIds={selectedLabels}   // This is the list of IDs from watch()
+          // `setValue("labels", next)`: 
+          // This is a manual update. When a user clicks a label in your dropdown, we manually tell React Hook Form: 
+          // "Hey, update the 'labels' field with this `new` list of IDs."
+          
+          // `next`: This is the `new array of IDs` sent back by the `LabelMultiSelect` after a user toggles a label.
+          // `shouldDirty: true`: This tells React Hook Form that the user has officially "touched" or changed the form. 
+          // This is useful if you want to show a "You have unsaved changes" warning or enable a save button only when something actually changes.
           onChange={(next) => setValue("labels", next, { shouldDirty: true })}
           disabled={isSubmitting}
         />
