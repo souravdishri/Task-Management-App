@@ -152,3 +152,69 @@ export function NotificationsDropdown() {
   );
 }
 
+
+
+
+// Notes:
+
+// This `NotificationsDropdown` is a classic notification center. It uses two different queries: one for the "red badge" count and one for the actual list.
+// Here is the breakdown of the logic and the properties you asked about:
+
+// 1. The Logic Flow
+
+// * The Badge (`unreadCountQuery`): 
+// This runs immediately (`enabled: true`). It shows that little red circle with the number on top of the button so users know they have mail without opening anything.
+// * The List (`notificationsQuery`): 
+// This is lazy loaded. Notice `enabled: open`. It only starts fetching the actual notification data after you click the button. This saves server bandwidth.
+
+// * Pagination: It uses a `page` state. If there are more than 20 notifications, a "Load more" button appears at the bottom.
+
+// * Auto-Reset: The `useEffect` ensures that every time you close and re-open the dropdown, it starts back at Page 1.
+
+// ------------------------------
+
+// 2. ARIA Properties (Accessibility)
+// You'll notice these are slightly different from a standard menu:
+
+// * aria-haspopup="dialog":
+// * Meaning: "Clicking this button opens a small sub-window (a dialog)."
+//    * Why use it? Unlike a simple menu of links, this popup has complex parts: buttons to "Mark Read," "Delete," and a scrollable list. dialog tells screen readers to treat this as a small interactive window rather than just a list of choices.
+// * aria-expanded={open}:
+// * Meaning: "Is the notification window currently visible?"
+//    * Why use it? It lets a blind user know if the "dialog" successfully appeared after they clicked the button.
+
+// ------------------------------
+// 3. Key Component FeaturesThe Red Badge
+
+// {unreadCount ? (
+//   <span className="absolute -right-1 -top-1 ... bg-red-600 ...">
+//     {unreadCount}
+//   </span>
+// ) : null}
+
+
+// * This is positioned absolutely relative to the button.
+// * It only renders if unreadCount is greater than 0.
+
+// Mutation Handling
+// The component uses three different mutations (markRead, markAllRead, delete).
+
+// * Notice each button has disabled={mutation.isPending}.
+// * The Goal: This prevents "Double-Clicking" bugs. If a user clicks "Mark All Read," the button freezes so they can't spam the API while the first request is still traveling.
+
+// Conditional "Load More"
+
+// {hasNextPage ? ( <Button onClick={() => setPage((p) => p + 1)}>Load more</Button> ) : null}
+
+
+// * This only shows up if the server tells us there is a "Next Page" of data (meta.hasNextPage).
+
+// 4. Summary Table
+
+// | Property | Value | Purpose |
+// |---|---|---|
+// | enabled: open | Boolean | Only fetches list data when the dropdown is actually visible. |
+// | aria-haspopup | "dialog" | Tells screen readers this popup is an interactive window. |
+// | relative | CSS Class | Allows the notification list and red badge to be positioned exactly on the button. |
+
+
