@@ -14,7 +14,7 @@ export function CreateWorkspaceForm() {
     reset,
   } = useForm({
     resolver: zodResolver(createWorkspaceSchema),
-    defaultValues: { name: "", description: "", visibility: "workspace" },
+    defaultValues: { name: "", description: "", visibility: "private" },
   });
 
   const onSubmit = (data) => {

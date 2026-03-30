@@ -29,7 +29,7 @@ export function WorkspaceSettingsPage() {
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState("workspace");
+  const [visibility, setVisibility] = useState("private");
 
   const [inviteUserId, setInviteUserId] = useState("");
   const [inviteRole, setInviteRole] = useState("MEMBER");
@@ -40,7 +40,7 @@ export function WorkspaceSettingsPage() {
     if (ws) {
       setName(ws.name ?? "");
       setDescription(ws.description ?? "");
-      setVisibility(ws.visibility ?? "workspace");
+      setVisibility(["private", "public"].includes(ws.visibility) ? ws.visibility : "private");
     }
   }, [ws]);
 
@@ -97,8 +97,7 @@ export function WorkspaceSettingsPage() {
               onChange={(e) => setVisibility(e.target.value)}
             >
               <option value="private">Private</option>
-              <option value="shared">Shared</option>
-              <option value="workspace">Workspace</option>
+              <option value="public">Public</option>
             </select>
           </div>
 
